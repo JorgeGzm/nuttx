@@ -108,11 +108,6 @@ int stm32_sdio_initialize(void)
   /* Configure the card detect GPIO */
 
   stm32_configgpio(GPIO_SDIO_NCD);
-
-  /* Register an interrupt handler for the card detect pin */
-
-  stm32_gpiosetevent(GPIO_SDIO_NCD, true, true, true,
-                     stm32_ncd_interrupt, NULL);
 #endif
 
   /* Mount the SDIO-based MMC/SD block driver */
@@ -133,6 +128,13 @@ int stm32_sdio_initialize(void)
    */
 
 #ifdef HAVE_NCD
+  /* Register an interrupt handler for the card detect pin.  The handler uses
+   * g_sdio_dev, so this must be done after the driver is initialized.
+   */
+
+  stm32_gpiosetevent(GPIO_SDIO_NCD, true, true, true,
+                     stm32_ncd_interrupt, NULL);
+
   g_sd_inserted = stm32_gpioread(GPIO_SDIO_NCD);
   finfo("Card detect : %d\n", g_sd_inserted);
 
